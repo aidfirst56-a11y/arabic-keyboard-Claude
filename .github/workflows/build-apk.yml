@@ -48,6 +48,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os
+          import re
 
           root = Path(os.environ["PROJECT_DIR"])
 
@@ -61,38 +62,41 @@ jobs:
               path.write_text(source, encoding="utf-8")
               print(f"Applied {len(replacements)} verified edit(s): {relative_path}")
 
-          edit("app/src/main/java/com/example/arkeyboard/ArKeyboardService.kt", [
-              ('toggleBtn = barButton("⋯", 25f) {', 'toggleBtn = barButton("⚙︎", 19f) {'),
-              ('''    private fun enterLabel(): String = when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
+          service_path = root / "app/src/main/java/com/example/arkeyboard/ArKeyboardService.kt"
+          service = service_path.read_text(encoding="utf-8")
+          service = service.replace('toggleBtn = barButton("⋯", 25f) {', 'toggleBtn = barButton("⚙︎", 19f) {', 1)
+          pattern = r'    private fun enterLabel\(\): String = when \(currentInputEditorInfo\?\.imeOptions\?\.and\(EditorInfo\.IME_MASK_ACTION\)\) \{.*?\n    \}'
+          replacement = """    private fun isMultiLineInput(): Boolean =
+          ((currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
+
+          private fun enterLabel(): String {
+              if (isMultiLineInput()) return "⏎"
+              return when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
                   EditorInfo.IME_ACTION_SEARCH -> "🔍"
                   EditorInfo.IME_ACTION_SEND -> "➤"
                   EditorInfo.IME_ACTION_GO -> "➜"
                   EditorInfo.IME_ACTION_NEXT -> "⇥"
                   EditorInfo.IME_ACTION_DONE -> "✓"
                   else -> "⏎"
-              }''', '''    private fun isMultiLineInput(): Boolean =
-                  ((currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
-
-              private fun enterLabel(): String {
-                  if (isMultiLineInput()) return "⏎"
-                  return when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
-                      EditorInfo.IME_ACTION_SEARCH -> "🔍"
-                      EditorInfo.IME_ACTION_SEND -> "➤"
-                      EditorInfo.IME_ACTION_GO -> "➜"
-                      EditorInfo.IME_ACTION_NEXT -> "⇥"
-                      EditorInfo.IME_ACTION_DONE -> "✓"
-                      else -> "⏎"
-                  }
-              }'''),
-              ('''        val action = opts and EditorInfo.IME_MASK_ACTION
-                  if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&''', '''        val action = opts and EditorInfo.IME_MASK_ACTION
-                  if (isMultiLineInput()) {
-                      sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-                      shAppend("\\n")
-                      return
-                  }
-                  if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&''')
-          ])
+              }
+          }"""
+          service, count = re.subn(pattern, replacement, service, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit("Could not safely update enterLabel()")
+          old_enter = """        val action = opts and EditorInfo.IME_MASK_ACTION
+          if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
+          new_enter = """        val action = opts and EditorInfo.IME_MASK_ACTION
+          if (isMultiLineInput()) {
+              sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+              shAppend("\\n")
+              return
+          }
+          if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
+          if old_enter not in service:
+              raise SystemExit("Could not safely locate doEnter() action block")
+          service = service.replace(old_enter, new_enter, 1)
+          service_path.write_text(service, encoding="utf-8")
+          print("Applied 3 verified edit(s): ArKeyboardService.kt")
 
           edit("app/src/main/java/com/example/arkeyboard/Themes.kt", [
               ('t("داكن (كالصورة)",', 't("داكن",')
