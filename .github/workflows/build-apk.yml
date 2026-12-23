@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - master
+      - v2.0
 
 jobs:
   build:
@@ -37,6 +38,13 @@ jobs:
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           echo "Found project at: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Upload extracted source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArKeyboard-source-v2.0
+          path: ${{ env.PROJECT_DIR }}/
+          if-no-files-found: error
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
