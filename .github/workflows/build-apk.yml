@@ -103,7 +103,7 @@ jobs:
           new_enter = """        val action = opts and EditorInfo.IME_MASK_ACTION
                   if (isMultiLineInput()) {
                       sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-                      shAppend("\\n")
+                      shAppend("\n")
                       return
                   }
                   if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
@@ -148,16 +148,16 @@ jobs:
               )),
           """
           if start not in cl: raise SystemExit("Missing changelog anchor")
-          cl_path.write_text(cl.replace(start, entry.rstrip() + "\\n", 1), encoding="utf-8")
+          cl_path.write_text(cl.replace(start, entry.rstrip() + "\n", 1), encoding="utf-8")
 
           settings_path = root / "app/src/main/java/com/example/arkeyboard/SettingsActivity.kt"
           settings = settings_path.read_text(encoding="utf-8")
           old_date = '''        if (name == "1.11.2") {
-                      section("تاريخ ووقت الإصدار")
-                      note("23 ديسمبر 2026 — 12:41 ظهراً (بتوقيت الأردن)")
+            section("تاريخ ووقت الإصدار")
+            note("23 ديسمبر 2026 — 12:41 ظهراً (بتوقيت الأردن)")
                   }'''
           new_date = '''        section("تاريخ ووقت الإصدار (UTC)")
-                  note(getString(R.string.build_time_utc) + " UTC")'''
+        note(getString(R.string.build_time_utc) + " UTC")'''
           if old_date not in settings: raise SystemExit("Missing legacy date block")
           settings = settings.replace(old_date, new_date, 1)
           old_line = 'text = "الإصدار $name  (رقم البناء $code)  •  ما الجديد ›"'
@@ -168,8 +168,8 @@ jobs:
           values = root / "app/src/main/res/values"
           values.mkdir(parents=True, exist_ok=True)
           (values / "build_info.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\\n<resources><string name="build_time_utc">' +
-              os.environ["BUILD_TIME_UTC"] + '</string></resources>\\n', encoding="utf-8")
+              '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="build_time_utc">' +
+              os.environ["BUILD_TIME_UTC"] + '</string></resources>\n', encoding="utf-8")
           print("ArKeyboard 2.0 version metadata and UTC build date injected.")
           PY
 
