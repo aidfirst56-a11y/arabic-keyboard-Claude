@@ -39,6 +39,15 @@ jobs:
           echo "Found project at: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Set immutable UTC build timestamp
+        run: echo "BUILD_TIME_UTC=$(date -u +'%Y-%m-%d %H:%M')" >> "$GITHUB_ENV"
+
+      - name: Apply v2.0 source overrides
+        run: |
+          if [ -d "$GITHUB_WORKSPACE/overrides" ]; then
+            cp -a "$GITHUB_WORKSPACE/overrides/." "$PROJECT_DIR/"
+          fi
+
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
         with:
