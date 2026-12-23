@@ -65,21 +65,22 @@ jobs:
           service_path = root / "app/src/main/java/com/example/arkeyboard/ArKeyboardService.kt"
           service = service_path.read_text(encoding="utf-8")
           service = service.replace('toggleBtn = barButton("⋯", 25f) {', 'toggleBtn = barButton("⚙︎", 19f) {', 1)
+          service = service.replace('barButton("☺", 15f) {', 'barButton("☺︎", 15f) {', 1)
           pattern = r'    private fun enterLabel\(\): String = when \(currentInputEditorInfo\?\.imeOptions\?\.and\(EditorInfo\.IME_MASK_ACTION\)\) \{.*?\n    \}'
           replacement = """    private fun isMultiLineInput(): Boolean =
-          ((currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
+                  ((currentInputEditorInfo?.inputType ?: 0) and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
 
-          private fun enterLabel(): String {
-              if (isMultiLineInput()) return "⏎"
-              return when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
-                  EditorInfo.IME_ACTION_SEARCH -> "🔍"
-                  EditorInfo.IME_ACTION_SEND -> "➤"
-                  EditorInfo.IME_ACTION_GO -> "➜"
-                  EditorInfo.IME_ACTION_NEXT -> "⇥"
-                  EditorInfo.IME_ACTION_DONE -> "✓"
-                  else -> "⏎"
-              }
-          }"""
+              private fun enterLabel(): String {
+                  if (isMultiLineInput()) return "⏎"
+                  return when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
+                      EditorInfo.IME_ACTION_SEARCH -> "🔍"
+                      EditorInfo.IME_ACTION_SEND -> "➤"
+                      EditorInfo.IME_ACTION_GO -> "➜"
+                      EditorInfo.IME_ACTION_NEXT -> "⇥"
+                      EditorInfo.IME_ACTION_DONE -> "✓"
+                      else -> "⏎"
+                  }
+              }"""
           service, count = re.subn(pattern, replacement, service, count=1, flags=re.S)
           if count != 1:
               raise SystemExit("Could not safely update enterLabel()")
