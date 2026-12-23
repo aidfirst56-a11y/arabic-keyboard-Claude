@@ -84,14 +84,14 @@ jobs:
           if count != 1:
               raise SystemExit("Could not safely update enterLabel()")
           old_enter = """        val action = opts and EditorInfo.IME_MASK_ACTION
-          if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
+                  if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
           new_enter = """        val action = opts and EditorInfo.IME_MASK_ACTION
-          if (isMultiLineInput()) {
-              sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-              shAppend("\\n")
-              return
-          }
-          if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
+                  if (isMultiLineInput()) {
+                      sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+                      shAppend("\\n")
+                      return
+                  }
+                  if ((opts and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0 &&"""
           if old_enter not in service:
               raise SystemExit("Could not safely locate doEnter() action block")
           service = service.replace(old_enter, new_enter, 1)
