@@ -42,11 +42,11 @@ jobs:
       - name: Set immutable UTC build timestamp
         run: echo "BUILD_TIME_UTC=$(date -u +'%Y-%m-%d %H:%M')" >> "$GITHUB_ENV"
 
-      - name: Apply core v2.0 source patch
+      - name: Apply v2.0 source overrides
         run: |
-          cat "$GITHUB_WORKSPACE/overrides/core-v2.part-01" "$GITHUB_WORKSPACE/overrides/core-v2.part-02" "$GITHUB_WORKSPACE/overrides/core-v2.part-03" | base64 -d | gzip -dc > /tmp/arkeyboard-core-v2.patch
-          patch --dry-run -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-core-v2.patch
-          patch -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-core-v2.patch
+          if [ -d "$GITHUB_WORKSPACE/overrides" ]; then
+            cp -a "$GITHUB_WORKSPACE/overrides/." "$PROJECT_DIR/"
+          fi
 
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
