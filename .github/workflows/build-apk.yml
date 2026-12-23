@@ -139,7 +139,7 @@ jobs:
 
           cl_path = root / "app/src/main/java/com/example/arkeyboard/Changelog.kt"
           cl = cl_path.read_text(encoding="utf-8")
-          start = "    val releases = listOf(\\n"
+          start = "    val releases = listOf("
           entry = """    val releases = listOf(
               Release("2.0", listOf(
                   "إصدار رئيسي جديد مع تحسينات الواجهة وشريط الاقتراحات وقائمة الأدوات.",
@@ -148,7 +148,7 @@ jobs:
               )),
           """
           if start not in cl: raise SystemExit("Missing changelog anchor")
-          cl_path.write_text(cl.replace(start, entry, 1), encoding="utf-8")
+          cl_path.write_text(cl.replace(start, entry.rstrip() + "\\n", 1), encoding="utf-8")
 
           settings_path = root / "app/src/main/java/com/example/arkeyboard/SettingsActivity.kt"
           settings = settings_path.read_text(encoding="utf-8")
