@@ -129,7 +129,7 @@ jobs:
               ('note("الإعدادات متاحة أيضاً من القائمة ••• (أول خيار)، أو بضغط مطوّل على زر •••.")',
                'note("الإعدادات متاحة من زر ⚙، أو بضغط مطوّل عليه.")')
           ])
-          # Promote the APK to the requested major release and embed a build-time UTC stamp.
+          # Promote the APK to ArKeyboard 2.0 and embed a fixed UTC build stamp.
           gradle_file = root / "app/build.gradle.kts"
           gradle = gradle_file.read_text(encoding="utf-8")
           for old, new in [("versionCode = 11103", "versionCode = 20000"), ('versionName = "1.11.3"', 'versionName = "2.0"')]:
