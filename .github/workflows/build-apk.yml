@@ -44,9 +44,9 @@ jobs:
 
       - name: Apply v2.0 source overrides
         run: |
-          if [ -d "$GITHUB_WORKSPACE/overrides" ]; then
-            cp -a "$GITHUB_WORKSPACE/overrides/." "$PROJECT_DIR/"
-          fi
+          base64 -d "$GITHUB_WORKSPACE/overrides/v2.0.patch.gz.b64" | gzip -dc > /tmp/arkeyboard-v2.0.patch
+          patch --dry-run -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0.patch
+          patch -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0.patch
 
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
