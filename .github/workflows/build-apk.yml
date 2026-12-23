@@ -129,6 +129,48 @@ jobs:
               ('note("الإعدادات متاحة أيضاً من القائمة ••• (أول خيار)، أو بضغط مطوّل على زر •••.")',
                'note("الإعدادات متاحة من زر ⚙، أو بضغط مطوّل عليه.")')
           ])
+          # Promote the APK to the requested major release and embed a build-time UTC stamp.
+          gradle_file = root / "app/build.gradle.kts"
+          gradle = gradle_file.read_text(encoding="utf-8")
+          for old, new in [("versionCode = 11103", "versionCode = 20000"), ('versionName = "1.11.3"', 'versionName = "2.0"')]:
+              if old not in gradle: raise SystemExit(f"Missing version anchor: {old}")
+              gradle = gradle.replace(old, new, 1)
+          gradle_file.write_text(gradle, encoding="utf-8")
+
+          cl_path = root / "app/src/main/java/com/example/arkeyboard/Changelog.kt"
+          cl = cl_path.read_text(encoding="utf-8")
+          start = "    val releases = listOf(\\n"
+          entry = """    val releases = listOf(
+              Release("2.0", listOf(
+                  "إصدار رئيسي جديد مع تحسينات الواجهة وشريط الاقتراحات وقائمة الأدوات.",
+                  "إصلاحات لمفتاح الإدخال والتخطيطات ومعلومات الإصدار.",
+                  "إعادة تصميم الإعدادات ودعم لغات واجهة متعددة ضمن مراحل الإصدار."
+              )),
+          """
+          if start not in cl: raise SystemExit("Missing changelog anchor")
+          cl_path.write_text(cl.replace(start, entry, 1), encoding="utf-8")
+
+          settings_path = root / "app/src/main/java/com/example/arkeyboard/SettingsActivity.kt"
+          settings = settings_path.read_text(encoding="utf-8")
+          old_date = '''        if (name == "1.11.2") {
+                      section("تاريخ ووقت الإصدار")
+                      note("23 ديسمبر 2026 — 12:41 ظهراً (بتوقيت الأردن)")
+                  }'''
+          new_date = '''        section("تاريخ ووقت الإصدار (UTC)")
+                  note(getString(R.string.build_time_utc) + " UTC")'''
+          if old_date not in settings: raise SystemExit("Missing legacy date block")
+          settings = settings.replace(old_date, new_date, 1)
+          old_line = 'text = "الإصدار $name  (رقم البناء $code)  •  ما الجديد ›"'
+          new_line = 'text = "الإصدار $name  •  $code  •  \u0024{getString(R.string.build_time_utc)} UTC  •  ما الجديد ›"'
+          if old_line not in settings: raise SystemExit("Missing version line anchor")
+          settings_path.write_text(settings.replace(old_line, new_line, 1), encoding="utf-8")
+
+          values = root / "app/src/main/res/values"
+          values.mkdir(parents=True, exist_ok=True)
+          (values / "build_info.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\\n<resources><string name="build_time_utc">' +
+              os.environ["BUILD_TIME_UTC"] + '</string></resources>\\n', encoding="utf-8")
+          print("ArKeyboard 2.0 version metadata and UTC build date injected.")
           PY
 
       - name: Upload extracted source for review
