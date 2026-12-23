@@ -42,16 +42,11 @@ jobs:
       - name: Set immutable UTC build timestamp
         run: echo "BUILD_TIME_UTC=$(date -u +'%Y-%m-%d %H:%M')" >> "$GITHUB_ENV"
 
-      - name: Apply v2.0 source overrides
+      - name: Apply core v2.0 source patch
         run: |
-          base64 -d "$GITHUB_WORKSPACE/overrides/v2.0.patch.gz.b64" | gzip -dc > /tmp/arkeyboard-v2.0.patch || true
-          test -s /tmp/arkeyboard-v2.0.patch
-          patch --dry-run -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0.patch
-          patch -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0.patch
-          base64 -d "$GITHUB_WORKSPACE/overrides/v2.0-followup.patch.gz.b64" | gzip -dc > /tmp/arkeyboard-v2.0-followup.patch || true
-          test -s /tmp/arkeyboard-v2.0-followup.patch
-          patch --dry-run -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0-followup.patch
-          patch -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-v2.0-followup.patch
+          cat "$GITHUB_WORKSPACE/overrides/core-v2.part-01" "$GITHUB_WORKSPACE/overrides/core-v2.part-02" "$GITHUB_WORKSPACE/overrides/core-v2.part-03" | base64 -d | gzip -dc > /tmp/arkeyboard-core-v2.patch
+          patch --dry-run -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-core-v2.patch
+          patch -d "$PROJECT_DIR" -p1 < /tmp/arkeyboard-core-v2.patch
 
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
