@@ -155,7 +155,7 @@ jobs:
           old_date = '''        if (name == "1.11.2") {
             section("تاريخ ووقت الإصدار")
             note("23 ديسمبر 2026 — 12:41 ظهراً (بتوقيت الأردن)")
-                  }'''
+        }'''
           new_date = '''        section("تاريخ ووقت الإصدار (UTC)")
         note(getString(R.string.build_time_utc) + " UTC")'''
           if old_date not in settings: raise SystemExit("Missing legacy date block")
