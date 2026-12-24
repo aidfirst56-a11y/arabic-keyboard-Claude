@@ -1,4 +1,4 @@
-name: Build ArKeyboard APK - staged v2.0 localization
+name: Build ArKeyboard APK - localized UI path fix
 
 on:
   workflow_dispatch:
