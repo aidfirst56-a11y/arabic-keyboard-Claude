@@ -131,6 +131,56 @@ jobs:
           ])
           PY
 
+      - name: Set ArKeyboard version 2.0 and UTC release metadata
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          root = Path(os.environ["PROJECT_DIR"])
+
+          def replace_once(relative_path, old, new):
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              if old not in source:
+                  raise SystemExit(f"Missing exact anchor in {relative_path}: {old[:100]!r}")
+              path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+          replace_once("app/build.gradle.kts", "versionCode = 11103", "versionCode = 20000")
+          replace_once("app/build.gradle.kts", 'versionName = "1.11.3"', 'versionName = "2.0"')
+
+          release = '''        Release("2.0", listOf(
+                      "إصدار رئيسي جديد: تحسينات واجهة الشريط وقائمة الأدوات.",
+                      "تحسينات الإدخال والمظهر والتخطيطات ومعلومات الإصدار.",
+                      "ميزات الإعدادات متعددة اللغات ووضع التخفي ضمن مراحل التطوير القادمة."
+                  )),
+          '''
+          replace_once("app/src/main/java/com/example/arkeyboard/Changelog.kt",
+                       "    val releases = listOf(\n",
+                       "    val releases = listOf(\n" + release)
+
+          old_date = '''        if (name == "1.11.2") {
+                      section("تاريخ ووقت الإصدار")
+                      note("23 ديسمبر 2026 — 12:41 ظهراً (بتوقيت الأردن)")
+                  }'''
+          new_date = '''        section("تاريخ ووقت الإصدار (UTC)")
+                  note(getString(R.string.build_time_utc) + " UTC")'''
+          replace_once("app/src/main/java/com/example/arkeyboard/SettingsActivity.kt", old_date, new_date)
+
+          old_line = 'text = "الإصدار $name  (رقم البناء $code)  •  ما الجديد ›"'
+          new_line = 'text = "الإصدار $name  (رقم البناء $code)  •  ${getString(R.string.build_time_utc)} UTC  •  ما الجديد ›"'
+          replace_once("app/src/main/java/com/example/arkeyboard/SettingsActivity.kt", old_line, new_line)
+
+          values = root / "app/src/main/res/values"
+          values.mkdir(parents=True, exist_ok=True)
+          timestamp = os.environ["BUILD_TIME_UTC"]
+          (values / "build_info.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="build_time_utc">' +
+              timestamp + '</string>\n</resources>\n', encoding="utf-8")
+          print("Verified ArKeyboard 2.0 versionCode, versionName, changelog and immutable UTC timestamp.")
+          PY
+
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
         with:
