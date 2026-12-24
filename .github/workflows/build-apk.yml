@@ -1,4 +1,4 @@
-name: Build ArKeyboard APK
+name: Build ArKeyboard APK - staged v2.0 localization
 
 on:
   workflow_dispatch:
