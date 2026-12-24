@@ -14,8 +14,8 @@ object UiText {
  fun get(c:Context,s:String):String=when(Prefs.sp(c).getString(Prefs.UILANGUAGE,"ar")){"en"->en[s]?:s;"fr"->fr[s]?:s;else->s}
 }
 '''
-Path("app/src/main/java/com/example/arkeyboard/UiText.kt").write_text(ui,encoding="utf-8")
-p=Path("app/src/main/java/com/example/arkeyboard/SettingsActivity.kt");s=p.read_text(encoding="utf-8")
+(root / "app/src/main/java/com/example/arkeyboard/UiText.kt").write_text(ui,encoding="utf-8")
+p=root / "app/src/main/java/com/example/arkeyboard/SettingsActivity.kt";s=p.read_text(encoding="utf-8")
 def once(old,new):
  global s
  if old not in s: raise SystemExit("Missing SettingsActivity anchor: "+old[:80])
