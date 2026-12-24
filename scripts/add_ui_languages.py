@@ -1,5 +1,6 @@
 from pathlib import Path
-root=Path(".")
+import os
+root=Path(os.environ["PROJECT_DIR"])
 def rep(path,old,new):
  p=root/path;s=p.read_text(encoding="utf-8")
  if old not in s: raise SystemExit("Missing anchor: "+old[:80])
